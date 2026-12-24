@@ -42,9 +42,11 @@
   let pointer = { x: -9999, y: -9999, active: false };
   let engineStarted = false;
   let taintedFallback = false;
+  let lastFrameTime = 0;
+  const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || window.innerWidth <= 480;
 
   function setupGrid() {
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const dpr = isMobile ? 1 : Math.min(window.devicePixelRatio || 1, 1.5);
     cw = window.innerWidth;
     ch = window.innerHeight;
     canvas.width = Math.floor(cw * dpr);
@@ -67,11 +69,15 @@
     }
 
     // Fine cell pitch for sharp facial details on mobile & laptop
-    cellW = cw < 520 ? 3.2 : cw < 960 ? 4.0 : 4.5;
+    cellW = isMobile ? 6.2 : cw < 960 ? 4.5 : 5;
     cellH = cellW * 1.22;
 
     cols = Math.max(44, Math.floor(drawW / cellW));
     rows = Math.max(54, Math.floor(drawH / cellH));
+    if (isMobile) {
+      cols = Math.min(cols, 72);
+      rows = Math.min(rows, 112);
+    }
 
     sampleCanvas.width = cols;
     sampleCanvas.height = rows;
@@ -148,6 +154,12 @@
 
   function drawAsciiFrame(now) {
     if (taintedFallback) return;
+    const frameInterval = isMobile ? 1000 / 30 : 1000 / 60;
+    if (now - lastFrameTime < frameInterval) {
+      requestAnimationFrame(drawAsciiFrame);
+      return;
+    }
+    lastFrameTime = now;
 
     ctx.fillStyle = "#000000";
     ctx.fillRect(0, 0, cw, ch);
@@ -313,6 +325,14 @@
 
   window.addEventListener("resize", () => {
     if (engineStarted && !taintedFallback) setupGrid();
+  });
+  document.addEventListener("visibilitychange", () => {
+    if (!video || taintedFallback) return;
+    if (document.hidden) {
+      video.pause();
+    } else if (!userPaused) {
+      ensureVideoPlaying();
+    }
   });
   video.addEventListener("loadedmetadata", () => {
     if (engineStarted && !taintedFallback) setupGrid();
