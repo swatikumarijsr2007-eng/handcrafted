@@ -17,17 +17,13 @@
     <link rel="stylesheet" href="story.css" />
   </head>
   <body>
-    <video
-      id="sourceVideo"
-      class="video-source-hidden"
-      src="video.mp4"
-      autoplay
-      muted
-      loop
-      playsinline
-      preload="auto"
+    <img
+      id="fallbackPhoto"
+      class="photo-source-hidden"
+      src="image.jpeg"
+      alt=""
       aria-hidden="true"
-    ></video>
+    />
 
     <section class="stage-hero" id="stageHero">
       <header class="video-caption" id="videoCaption">
@@ -53,24 +49,6 @@
         </div>
       </div>
 
-      <div class="stage-controls is-visible" id="stageControls">
-        <button
-          type="button"
-          class="ctrl-btn"
-          id="replayScatterBtn"
-          title="Replay particle burst"
-        >
-          ↻ Replay Burst
-        </button>
-        <button
-          type="button"
-          class="ctrl-btn"
-          id="toggleVideoBtn"
-          title="Pause or play portrait video"
-        >
-          ❚❚ Pause
-        </button>
-      </div>
     </section>
 
     <footer class="site-footer">

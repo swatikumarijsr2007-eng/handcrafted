@@ -36,6 +36,17 @@ body {
   z-index: -1;
 }
 
+.photo-source-hidden {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 2px;
+  height: 2px;
+  opacity: 0.001;
+  pointer-events: none;
+  z-index: -1;
+}
+
 /* =========================================================
    SCENE 1 & 2: 2AM IDE INTRO -> LIVE ASCII VIDEO PORTRAIT
    ========================================================= */

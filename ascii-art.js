@@ -44,6 +44,9 @@
   let taintedFallback = false;
   let lastFrameTime = 0;
   const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || window.innerWidth <= 480;
+  const pointerTarget = { x: 0, y: 0 };
+  let eyeLookX = 0;
+  let eyeLookY = 0;
 
   function setupGrid() {
     const dpr = isMobile ? 1 : Math.min(window.devicePixelRatio || 1, 1.5);
@@ -199,6 +202,10 @@
 
     const elapsed = (now - burstStart) / 1000;
     const t = now * 0.0018;
+    const targetLookX = pointer.active ? ((pointer.x / cw) * 2 - 1) : 0;
+    const targetLookY = pointer.active ? ((pointer.y / ch) * 2 - 1) : 0;
+    eyeLookX += (targetLookX - eyeLookX) * 0.12;
+    eyeLookY += (targetLookY - eyeLookY) * 0.12;
 
     // Subtle feathered photo underglow so face & details read clearly under ASCII particles
     const bgAlpha = 0.2 * easeOutCubic(Math.max(0, Math.min(1, elapsed / 1.5)));
@@ -274,6 +281,16 @@
       let goalX = p.sx + (p.tx - p.sx) * eased + shimmer;
       let goalY = p.sy + (p.ty - p.sy) * eased;
 
+      // Move the eye-region pixels toward the pointer for a gaze-follow effect.
+      const px = p.c / Math.max(1, cols - 1);
+      const py = p.r / Math.max(1, rows - 1);
+      const leftEye = ((px - 0.43) / 0.095) ** 2 + ((py - 0.43) / 0.085) ** 2 < 1;
+      const rightEye = ((px - 0.61) / 0.095) ** 2 + ((py - 0.43) / 0.085) ** 2 < 1;
+      if (leftEye || rightEye) {
+        goalX += eyeLookX * (isMobile ? 2.2 : 4.5);
+        goalY += eyeLookY * (isMobile ? 1.8 : 3.2);
+      }
+
       // Interactive pointer/touch shatter physics
       if (pointer.active && localProgress > 0.75) {
         const dx = p.px - pointer.x;
@@ -334,13 +351,20 @@
       ensureVideoPlaying();
     }
   });
-  video.addEventListener("loadedmetadata", () => {
-    if (engineStarted && !taintedFallback) setupGrid();
-  });
-  video.addEventListener("loadeddata", ensureVideoPlaying);
-  video.addEventListener("canplay", ensureVideoPlaying);
-  video.addEventListener("play", syncPlayButton);
-  video.addEventListener("pause", syncPlayButton);
+  if (video) {
+    video.addEventListener("loadedmetadata", () => {
+      if (engineStarted && !taintedFallback) setupGrid();
+    });
+    video.addEventListener("loadeddata", ensureVideoPlaying);
+    video.addEventListener("canplay", ensureVideoPlaying);
+    video.addEventListener("play", syncPlayButton);
+    video.addEventListener("pause", syncPlayButton);
+  }
+  if (fallbackPhoto) {
+    fallbackPhoto.addEventListener("load", () => {
+      if (engineStarted && !taintedFallback) setupGrid();
+    });
+  }
 
   if (replayScatterBtn) {
     replayScatterBtn.addEventListener("click", () => {
