@@ -2,11 +2,81 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta http-equiv="refresh" content="0; url=story.html" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#030408" />
     <title>Handcrafted</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="story.css" />
   </head>
   <body>
-    <p><a href="story.html">Open the artwork</a></p>
+    <video
+      id="sourceVideo"
+      class="video-source-hidden"
+      src="video.mp4"
+      autoplay
+      muted
+      loop
+      playsinline
+      preload="auto"
+      aria-hidden="true"
+    ></video>
+
+    <section class="stage-hero" id="stageHero">
+      <header class="video-caption" id="videoCaption">
+        <h1 class="cap-title" id="capTitle">MISS</h1>
+        <p class="cap-sub" id="capSub">YOU</p>
+      </header>
+
+      <div class="ascii-layer is-active" id="asciiLayer">
+        <canvas
+          id="asciiCanvas"
+          aria-label="Animated ASCII art portrait of video"
+        ></canvas>
+        <div class="ascii-fallback" id="asciiFallback" hidden>
+          <video
+            id="fallbackVideo"
+            src="video.mp4"
+            autoplay
+            muted
+            loop
+            playsinline
+          ></video>
+          <div class="ascii-scanlines" aria-hidden="true"></div>
+        </div>
+      </div>
+
+      <div class="stage-controls is-visible" id="stageControls">
+        <button
+          type="button"
+          class="ctrl-btn"
+          id="replayScatterBtn"
+          title="Replay particle burst"
+        >
+          ↻ Replay Burst
+        </button>
+        <button
+          type="button"
+          class="ctrl-btn"
+          id="toggleVideoBtn"
+          title="Pause or play portrait video"
+        >
+          ❚❚ Pause
+        </button>
+      </div>
+    </section>
+
+    <footer class="site-footer">
+      Handcrafted by Swati
+    </footer>
+
+    <script src="ascii-art.js"></script>
   </body>
 </html>
